@@ -1,0 +1,57 @@
+---
+- name: Update apt cache
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600
+
+- name: Install required system packages
+  apt:
+    name:
+      - apt-transport-https
+      - ca-certificates
+      - curl
+      - gnupg
+      - lsb-release
+      - python3-pip
+    state: present
+
+- name: Install Docker
+  apt:
+    name: docker.io
+    state: present
+
+- name: Ensure Docker service is started and enabled
+  service:
+    name: docker
+    state: started
+    enabled: yes
+
+- name: Create deploy user and add to docker group
+  user:
+    name: devops
+    shell: /bin/bash
+    groups: docker
+    append: yes
+    state: present
+
+- name: Create application directory
+  file:
+    path: /opt/devops-todo-api
+    state: directory
+    owner: devops
+    group: docker
+    mode: '0755'
+
+- name: Pull latest Todo API Docker image
+  community.docker.docker_image:
+    name: itsrealzabi/devops-todo-api:latest
+    source: pull
+
+- name: Run Todo API container
+  community.docker.docker_container:
+    name: todo-api
+    image: itsrealzabi/devops-todo-api:latest
+    state: started
+    restart_policy: unless-stopped
+    ports:
+      - "5000:5000"
