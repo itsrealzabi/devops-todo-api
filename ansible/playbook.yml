@@ -1,0 +1,6 @@
+---
+- name: Configure Server and Deploy DevOps Todo API
+  hosts: app_servers
+  become: yes
+  roles:
+    - todo_app
